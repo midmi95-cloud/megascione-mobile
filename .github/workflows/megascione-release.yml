@@ -1,0 +1,102 @@
+name: Megascione Android signed release
+on:
+  push:
+    tags: ['megascione-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App version (e.g. 0.1.0)'
+        required: true
+        default: '0.1.0'
+permissions:
+  contents: read
+concurrency:
+  group: megascione-android-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate signing configuration
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.MEGASCIONE_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.MEGASCIONE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SIGNING_KEY" || -z "$SIGNING_PASSWORD" ]]; then
+            echo "::error::Configure MEGASCIONE_KEYSTORE_BASE64 and MEGASCIONE_KEYSTORE_PASSWORD repository secrets first."
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Prepare source and generated code
+        run: dart tool/setup_worktree.dart
+      - name: Configure private signing key
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.MEGASCIONE_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.MEGASCIONE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # A hexadecimal password avoids escaping in Java Properties.
+          [[ "$SIGNING_PASSWORD" =~ ^[0-9a-fA-F]{32,}$ ]] || { echo "::error::Signing password must be at least 32 hexadecimal characters."; exit 1; }
+          printf '%s' "$SIGNING_KEY" | base64 --decode > android/app/megascione-release.p12
+          printf 'storeFile=megascione-release.p12\nstorePassword=%s\nkeyAlias=megascione\nkeyPassword=%s\n' "$SIGNING_PASSWORD" "$SIGNING_PASSWORD" > android/key.properties
+          keytool -list -keystore android/app/megascione-release.p12 -storepass:env SIGNING_PASSWORD -alias megascione >/dev/null
+      - name: Compile signed ARM64 release
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#megascione-v}"
+          else
+            version="$INPUT_VERSION"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Expected x.y.z version"; exit 1; }
+          for attempt in 1 2 3; do
+            if flutter build apk --release --target-platform android-arm64 --build-name="$version" --build-number="$GITHUB_RUN_NUMBER" 2>&1 | tee "$RUNNER_TEMP/megascione-release.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Ei 'status code (429|50[0234])|Too Many Requests|Connection timed out|Read timed out|Connection reset|Temporary failure in name resolution' "$RUNNER_TEMP/megascione-release.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 90))"
+          done
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/Megascione-${version}-arm64.apk"
+      - name: Verify signature and record checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          "$apksigner" verify --verbose --print-certs dist/*.apk
+          (cd dist && sha256sum ./*.apk > SHA256SUMS.txt)
+      - name: Upload signed release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Megascione-Android-release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Remove private signing material
+        if: always()
+        run: rm -f android/key.properties android/app/megascione-release.p12
