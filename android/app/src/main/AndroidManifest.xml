@@ -61,9 +61,9 @@
          ForegroundServiceDidNotStartInTimeException. This ensures channels exist before
          any foreground service attempts to use them. -->
     <application
-        android:label="Conduit"
+        android:label="Megascione"
         android:name=".ConduitApplication"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/megascione_icon"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -88,7 +88,7 @@
 
         <service
             android:name=".ConduitRecognitionService"
-            android:label="Conduit"
+            android:label="Megascione"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.speech.RecognitionService" />
@@ -149,7 +149,7 @@
         <activity
             android:name=".ProcessTextActivity"
             android:exported="true"
-            android:label="Ask Conduit"
+            android:label="Ask Megascione"
             android:noHistory="true">
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />
