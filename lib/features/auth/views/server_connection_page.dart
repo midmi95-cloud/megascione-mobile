@@ -230,6 +230,7 @@ class _ServerConnectionPageState extends ConsumerState<ServerConnectionPage> {
     } else if (widget.handoff case final handoff?) {
       unawaited(_carryOn(handoff));
     } else {
+      _urlController.text = 'https://megascione.online';
       _prefillFromState();
     }
   }
