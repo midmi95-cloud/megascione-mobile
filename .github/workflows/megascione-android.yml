@@ -3,6 +3,9 @@ on:
   push:
     branches: [megascione-v0.1]
   workflow_dispatch:
+concurrency:
+  group: megascione-android-preview-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -20,11 +23,30 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
+      - name: Configure Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Prepare source and generated code
         run: dart tool/setup_worktree.dart
       - name: Build installable ARM64 preview
-        run: flutter build apk --debug --target-platform android-arm64
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --target-platform android-arm64 2>&1 | tee "$RUNNER_TEMP/megascione-build.log"; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Ei 'status code (429|50[0234])|Too Many Requests|Connection timed out|Read timed out|Connection reset|Temporary failure in name resolution' "$RUNNER_TEMP/megascione-build.log"; then
+              exit 1
+            fi
+            delay=$((attempt * 90))
+            echo "::warning::Transient dependency download failure; retrying after ${delay}s"
+            sleep "$delay"
+          done
+          exit 1
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
