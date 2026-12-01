@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Conduit",
+  "appTitle": "Megascione",
   "@appTitle": {
     "description": "Application name displayed in the app and OS UI."
   },
@@ -481,7 +481,7 @@
   "@serverUrl": {
     "description": "Label for server URL field."
   },
-  "serverUrlHint": "https://openwebui.example.com",
+  "serverUrlHint": "https://megascione.online",
   "@serverUrlHint": {
     "description": "Hint text showing example server URL format."
   },
@@ -897,7 +897,7 @@
   "@voiceCallErrorHelp": {
     "description": "Guidance shown when the voice call encounters an error."
   },
-  "messageHintText": "Ask Conduit",
+  "messageHintText": "Ask Megascione",
   "@messageHintText": {
     "description": "Short placeholder text in the message input."
   },
@@ -9818,7 +9818,7 @@
   "@codeCopied": {
     "description": "Shown briefly beside a code block's copy button, with a checkmark, right after its code was copied."
   },
-  "onboardingWelcomeTitle": "Welcome to Conduit",
+  "onboardingWelcomeTitle": "Welcome to Megascione",
   "@onboardingWelcomeTitle": {
     "description": "Large title at the top of the first-run screen, under the app icon."
   },
