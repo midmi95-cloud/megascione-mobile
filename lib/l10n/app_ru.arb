@@ -799,11 +799,11 @@
   "@nextLabel": {
     "description": "Label for navigating to the next item."
   },
-  "themePaletteConduitLabel": "Монохромная",
+  "themePaletteConduitLabel": "Megascione",
   "@themePaletteConduitLabel": {
     "description": "Palette name for the default Conduit theme."
   },
-  "themePaletteConduitDescription": "Чёрный и белый, без акцентного цвета.",
+  "themePaletteConduitDescription": "Графит, глубокий бирюзовый и мятный акцент.",
   "@themePaletteConduitDescription": {
     "description": "Description of the Conduit palette."
   },
@@ -5012,7 +5012,7 @@
   "@workspaceKnowledgeUploadFiles": {
     "description": "Row in a knowledge base's files in Settings that opens the file picker to upload one or more files."
   },
-  "pushFallbackTitle": "Conduit",
+  "pushFallbackTitle": "Megascione",
   "pushFallbackBody": "Новое уведомление",
   "pushReplyTitle": "Новый ответ",
   "pushReplyFailedTitle": "Ошибка ответа",
