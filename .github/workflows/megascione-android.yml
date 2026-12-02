@@ -1,7 +1,7 @@
-name: Megascione Android preview
+name: Megascione Android v0.2 preview
 on:
   push:
-    branches: [megascione-v0.1]
+    branches: [megascione-v0.2]
   workflow_dispatch:
 concurrency:
   group: megascione-android-preview-${{ github.ref }}
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -o pipefail
           for attempt in 1 2 3; do
-            if flutter build apk --debug --target-platform android-arm64 2>&1 | tee "$RUNNER_TEMP/megascione-build.log"; then
+            if flutter build apk --debug --target-platform android-arm64 --build-name=0.2.0 --build-number=200 2>&1 | tee "$RUNNER_TEMP/megascione-build.log"; then
               exit 0
             fi
             if [[ "$attempt" == 3 ]] || ! grep -Ei 'status code (429|50[0234])|Too Many Requests|Connection timed out|Read timed out|Connection reset|Temporary failure in name resolution' "$RUNNER_TEMP/megascione-build.log"; then
@@ -50,6 +50,6 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Megascione-Android-preview
+          name: Megascione-Android-v0.2-preview
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
