@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../../megascione/megascione_control.dart';
 
 import '../../../shared/widgets/platform_ui/platform_ui.dart';
 
@@ -28,13 +29,18 @@ class _SplashLauncherPageState extends State<SplashLauncherPage> {
   Widget build(BuildContext context) {
     return AdaptiveRouteShell(
       body: Center(
-        child: SizedBox(
-          width: 28,
-          height: 28,
-          child: AdaptiveProgressIndicator(
-            strokeWidth: 2.5,
-            color: context.conduitTheme.loadingIndicator,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const MegascioneWelcome(),
+            SizedBox.square(
+              dimension: 24,
+              child: AdaptiveProgressIndicator(
+                strokeWidth: 2.5,
+                color: context.conduitTheme.loadingIndicator,
+              ),
+            ),
+          ],
         ),
       ),
     );
