@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../megascione/megascione_control.dart';
 import 'package:conduit/shared/widgets/platform_ui/platform_ui.dart';
 import 'package:conduit/l10n/app_localizations.dart';
 
@@ -4129,6 +4130,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     ],
                   ),
                 ] else ...[
+                  if (!isTemporary) const MegascioneWelcome(),
                   ConstrainedBox(
                     constraints: BoxConstraints(minHeight: greetingHeight),
                     child: AnimatedOpacity(
@@ -4148,6 +4150,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     ),
                   ),
                   const ReleaseNotesBanner(),
+                  if (!isTemporary) const MegascioneControlShortcut(),
                   if (isTemporary) ...[
                     const SizedBox(height: Spacing.md),
                     temporaryChatNotice,
