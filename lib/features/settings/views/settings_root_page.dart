@@ -20,6 +20,7 @@ import '../../../shared/theme/theme_extensions.dart';
 import '../../../shared/widgets/platform_ui/vocabulary.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../settings_pages.dart';
+import '../../megascione/megascione_control.dart';
 import '../settings_root.dart';
 import 'settings_columns.dart';
 import 'settings_page_view.dart';
@@ -251,6 +252,7 @@ class _SettingsRootPageState extends ConsumerState<SettingsRootPage> {
         title: nativeSettingsTitle(l10n),
         sections: sections,
       ),
+      leading: const [MegascioneControlShortcut()],
       selectedId: selectedId,
       onOpenPage: openRootPage,
       leadingFor: (item) => item.usesProfileAvatar
