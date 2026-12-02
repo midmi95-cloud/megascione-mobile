@@ -31,7 +31,7 @@ class MegascioneEntrance extends StatelessWidget {
       curve: Curves.easeOutCubic,
       child: child,
       builder: (context, value, child) => Opacity(
-        opacity: value.clamp(0.0, 1.0),
+        opacity: value.clamp(0.0, 1.0).toDouble(),
         child: Transform.translate(
           offset: Offset(0, 18 * (1 - value)),
           child: child,
@@ -187,7 +187,7 @@ class _MegascioneControlPageState extends State<MegascioneControlPage> {
   Future<http.Response> _get(http.Client client, String path) async {
     final request = http.Request('GET', Uri.parse('$_origin$path'))
       ..followRedirects = false;
-    return http.Response.fromStream(await client.send(request))
+    return client.send(request).then(http.Response.fromStream)
         .timeout(const Duration(seconds: 8));
   }
 
